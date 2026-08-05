@@ -1,0 +1,284 @@
+# PENYET BBQ ORDERING SYSTEM
+
+menu = {
+    1: ("Ayam Bakar Set", 5.80),
+    2: ("Dori Bakar Set", 5.90),
+    3: ("Ayam Bakar Set (Boneless)", 6.30),
+    4: ("Gulai Ayam Set", 6.20),
+    5: ("Ayam Penyet Set", 5.80),
+    6: ("Dori Penyet Set", 5.90),
+    7: ("Ayam Penyet Set (Boneless)", 6.30),
+    8: ("Ayam Penyet Set (2 pcs)", 5.60)
+}
+
+def display_menu():
+    print("\n========== PENYET BBQ MENU ============")
+
+    for item_no, details in menu.items():
+        print(f"{item_no}. {details[0]:<30} ${details[1]:.2f}")
+
+    print("=======================================")
+
+def add_order(orders):
+    while True:
+
+        try:
+            item = int(input("Enter item number: "))
+
+            if item not in menu:
+                print("Invalid item number.")
+                continue
+
+            qty = int(input("Enter quantity: "))
+
+            if qty <= 0:
+                print("Quantity must be more than 0.")
+                continue
+
+            if item in orders:
+                orders[item] += qty
+            else:
+                orders[item] = qty
+
+            while True:
+                choice = input("Add another item? (y/n): ").lower()
+
+                if choice == "n":
+                    return
+                elif choice == "y":
+                    break
+                else:
+                    print("Please enter either y or n.")
+
+        except ValueError:
+            print("Please enter a valid number.")
+
+def display_order(orders):
+
+    if len(orders) == 0:
+        print("No items ordered.")
+        return
+
+    print("\nCurrent Order")
+    print("-" * 50)
+
+    for item, qty in orders.items():
+        print(f"{item}. {menu[item][0]} x {qty}")
+
+    print("-" * 50)
+
+def edit_order(orders):
+
+    while True:
+
+        display_order(orders)
+
+        print("\n1. Change Quantity")
+        print("2. Remove Item")
+        print("3. Finish Editing")
+
+        choice = input("\nEnter choice: ")
+
+        if choice == "1":
+
+            try:
+                item = int(input("Enter item number: "))
+
+                if item not in orders:
+                    print("Item not found.")
+                    continue
+
+                new_qty = int(input("Enter new quantity: "))
+
+                if new_qty > 0:
+                    orders[item] = new_qty
+                else:
+                    print("Quantity must be more than 0.")
+
+            except ValueError:
+                print("Invalid input.")
+
+        elif choice == "2":
+
+            try:
+                item = int(input("Enter item number to remove: "))
+
+                if item in orders:
+                    del orders[item]
+                    print("Item removed.")
+                else:
+                    print("Item not found.")
+
+            except ValueError:
+                print("Invalid input.")
+
+        elif choice == "3":
+            break
+        else:
+            print("Invalid choice.")
+
+
+def calculate_total(orders):
+
+    total = 0
+
+    for item, qty in orders.items():
+        total += menu[item][1] * qty
+
+    return total
+
+
+def apply_discount(total):
+
+    while True:
+
+        print("\nDiscount Eligibility")
+        print("1. NYP Student (10%)")
+        print("2. NYP Staff (5%)")
+        print("3. Others (0%)")
+
+        choice = input("Enter choice: ")
+
+        if choice == "1":
+            rate = 0.10
+            desc = "NYP Student 10%"
+            break
+        elif choice == "2":
+            rate = 0.05
+            desc = "NYP Staff 5%"
+            break
+        elif choice == "3":
+            rate = 0
+            desc = "No Discount"
+            break
+        else:
+            print("Invalid choice. Please enter 1, 2, or 3.")
+
+    discount = round(total * rate, 2)
+    final_amount = round(total - discount, 2)
+
+    return discount, final_amount, desc
+
+def payment_type(final_amount):
+
+    while True:
+        print("\n================== PAYMENT TYPE ==================")
+        print("1. Cash Payment")
+        print("2. Credit Card")
+
+        choice = input("\nEnter payment type (1 or 2): ").strip()
+
+        if choice == "1":
+            print(f"The total will be ${final_amount:.2f}")
+
+            while True:
+                try:
+                    cash_amount = round(float(input("Enter cash amount: $").strip()), 2)
+                    break
+                except ValueError:
+                    print("Please enter a valid amount.")
+
+            if cash_amount < 0:
+                print("Please enter a valid amount.")
+                continue
+            if cash_amount < final_amount:
+                print(f"You are short of ${final_amount - cash_amount:.2f}.")
+                continue
+            elif cash_amount > final_amount:
+                print(f"Payment was successful. Your change is ${cash_amount-final_amount:.2f}.")
+                return "Cash"
+            elif cash_amount == final_amount:
+                print("Payment was successful.")
+                return "Cash"
+
+        elif choice == "2":
+            print(f"The total will be ${final_amount:.2f}")
+            card_number=input("Enter credit card number (16-digit): ")
+            if len(card_number) == 16 and card_number.isdigit():
+                security_code = input("Enter your 3 digit security code: ")
+                if len(security_code) == 3 and security_code.isdigit():
+                    print("Payment was successful.")
+                    return "Credit Card"
+                else:
+                    print("Invalid Security Code")
+                    continue
+            else:
+                print("Invalid Card Number")
+                continue                        # goes back to Enter Payment Type in case if customer can't remember his/her card number or security code.
+        else:
+            print("Please Enter either payment type 1 or 2.")
+
+def print_receipt(orders,subtotal,discount, desc, final_amount, payment_method):
+
+    print("\n")
+    print("=" * 50)
+    print("                     RECEIPT")
+    print("=" * 50)
+
+    print(f"{'Item':<28} {'Qty':<5}{'Amount':>10}")
+
+    print("-" * 50)
+
+    for item, qty in orders.items():
+
+        item_name = menu[item][0]
+        amount = menu[item][1] * qty
+
+        print(f"{item_name:<28} {qty:<5} ${amount:>8.2f}")
+
+    print("-" * 50)
+
+    print(f"{'Subtotal':<35}${subtotal:>8.2f}")
+    print(f"{desc:<35}-${discount:>7.2f}")
+    print(f"{'Total':<35}${final_amount:>8.2f}")
+    print(f"{'Payment Method':<35}{payment_method}")
+
+    print("=" * 50)
+
+
+# MAIN PROGRAM
+
+while True:
+
+    orders = {}
+
+    display_menu()
+
+    add_order(orders)
+
+    display_order(orders)
+
+    while True:
+        choice = input("Would you like to edit your order? (y/n): ").lower()
+        if choice == "y":
+            edit_order(orders)
+            break
+        elif choice == "n":
+            break
+        else:
+            print("Please enter either y or n.") #customer only can choose y or n
+
+    try:
+        subtotal = calculate_total(orders)
+
+        discount, final_amount, desc = apply_discount(subtotal)
+
+        payment_method = payment_type(final_amount)
+
+        print_receipt(orders, subtotal, discount, desc, final_amount, payment_method)
+
+        while True:
+            again = input("\nWould you like to place another order? (y/n): ").lower()
+
+            if again == "y":
+                break  # exit this loop and goes to display_menu
+
+            elif again == "n":
+                print("\nThank you for ordering with Penyet BBQ!")
+                exit()  # exit program completely
+
+            else:
+                print("Invalid input. Please enter 'y' or 'n'.")
+
+    except ValueError:
+        print("Invalid input.")
